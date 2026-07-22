@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  firstName    String
+  lastName     String
+  phone        String    @default("")
+  passwordHash String?
+  authProvider String    @default("email") // "email" or "google"
+  image        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
+}
+
+model Booking {
+  id              String    @id @default(cuid())
+  userId          String
+  tourId          String
+  tourName        String
+  tourDate        String
+  guideLanguage   String
+  adults          Int
+  children        Int
+  totalPriceAMD   Int
+  totalPriceEUR   Float
+  status          String    @default("confirmed")
+  discountCode    String?
+  cancelledAt     DateTime?
+  createdAt       DateTime  @default(now())
+  user            User      @relation(fields: [userId], references: [id])
+}
+
+model TourAvailability {
+  id            String   @id @default(cuid())
+  tourId        String
+  tourDate      String
+  maxSeats      Int      @default(20)
+  reservedSeats Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([tourId, tourDate])
+}
+
+model EmailVerification {
+  id        String   @id @default(cuid())
+  email     String
+  code      String
+  verified  Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([email, code])
+}

@@ -1,0 +1,5 @@
+z.ai_backup.zip
+*.zip
+.env
+.DS_Store
+node_modules/
